@@ -128,6 +128,73 @@ export const Shape$Tint$0 = (value) => value.shape;
 export const Shape$Tint$hue = (value) => value.hue;
 export const Shape$Tint$1 = (value) => value.hue;
 
+export class Stroke extends $CustomType {
+  constructor(points) {
+    super();
+    this.points = points;
+  }
+}
+export const Shape$Stroke = (points) => new Stroke(points);
+export const Shape$isStroke = (value) => value instanceof Stroke;
+export const Shape$Stroke$points = (value) => value.points;
+export const Shape$Stroke$0 = (value) => value.points;
+
+export class Rotate extends $CustomType {
+  constructor(shape, center, degrees) {
+    super();
+    this.shape = shape;
+    this.center = center;
+    this.degrees = degrees;
+  }
+}
+export const Shape$Rotate = (shape, center, degrees) =>
+  new Rotate(shape, center, degrees);
+export const Shape$isRotate = (value) => value instanceof Rotate;
+export const Shape$Rotate$shape = (value) => value.shape;
+export const Shape$Rotate$0 = (value) => value.shape;
+export const Shape$Rotate$center = (value) => value.center;
+export const Shape$Rotate$1 = (value) => value.center;
+export const Shape$Rotate$degrees = (value) => value.degrees;
+export const Shape$Rotate$2 = (value) => value.degrees;
+
+export class Scale extends $CustomType {
+  constructor(shape, center, x_percent, y_percent) {
+    super();
+    this.shape = shape;
+    this.center = center;
+    this.x_percent = x_percent;
+    this.y_percent = y_percent;
+  }
+}
+export const Shape$Scale = (shape, center, x_percent, y_percent) =>
+  new Scale(shape, center, x_percent, y_percent);
+export const Shape$isScale = (value) => value instanceof Scale;
+export const Shape$Scale$shape = (value) => value.shape;
+export const Shape$Scale$0 = (value) => value.shape;
+export const Shape$Scale$center = (value) => value.center;
+export const Shape$Scale$1 = (value) => value.center;
+export const Shape$Scale$x_percent = (value) => value.x_percent;
+export const Shape$Scale$2 = (value) => value.x_percent;
+export const Shape$Scale$y_percent = (value) => value.y_percent;
+export const Shape$Scale$3 = (value) => value.y_percent;
+
+export class Move extends $CustomType {
+  constructor(shape, dx, dy) {
+    super();
+    this.shape = shape;
+    this.dx = dx;
+    this.dy = dy;
+  }
+}
+export const Shape$Move = (shape, dx, dy) => new Move(shape, dx, dy);
+export const Shape$isMove = (value) => value instanceof Move;
+export const Shape$Move$shape = (value) => value.shape;
+export const Shape$Move$0 = (value) => value.shape;
+export const Shape$Move$dx = (value) => value.dx;
+export const Shape$Move$1 = (value) => value.dx;
+export const Shape$Move$dy = (value) => value.dy;
+export const Shape$Move$2 = (value) => value.dy;
+
 export class Path extends $CustomType {
   constructor(shape, start, end, thickness) {
     super();

@@ -18,6 +18,7 @@ let rate = 1; // a multiple of normal speed; negative plays the drawing backward
 let clock = 0; // the drawing's time, in tenths of a second, in [0, endClock]
 let lastTs = 0;
 let running = false;
+let glow = false; // neon mode: glowing strokes and a spark on each pen tip
 let framesWithoutCanvas = 0;
 
 const TENTHS_PER_SECOND = 10;
@@ -68,6 +69,10 @@ function drawingEndClock(paths) {
 
 export function setSpeed(r) {
   rate = r;
+}
+
+export function setGlow(on) {
+  glow = on;
 }
 
 // Jump the animation back to the start (empty canvas).
@@ -133,6 +138,7 @@ function render() {
   ctx.setTransform(w / 1000, 0, 0, h / 1000, w / 2, h / 2);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
+  ctx.shadowBlur = glow ? Math.max(6, w / 70) : 0;
   for (const p of drawing.paths) {
     // Each path is revealed by a parameter u ∈ [0, 1] that advances at a steady
     // rate. A path is complete once u reaches 1.
@@ -142,7 +148,9 @@ function render() {
     // time instead, so a just-begun path is shown at rest at u = 0
     // rather than staying hidden until the clock advances.
     if (clock >= p.start) {
-      drawUpToU(p, u);
+      if (glow) ctx.shadowColor = p.color;
+      const tip = drawUpToU(p, u);
+      if (glow && tip && u > 0 && u < 1) drawSpark(tip, p);
     }
   }
 }
@@ -162,12 +170,21 @@ function clamp(x, lo, hi) {
   return x < lo ? lo : x > hi ? hi : x;
 }
 
+// The neon-mode pen tip: a bright dot where a path is being drawn right now.
+function drawSpark([x, y], p) {
+  ctx.beginPath();
+  ctx.arc(x, y, p.thickness / 2 + 5, 0, 2 * Math.PI);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+}
+
 // Stroke the first `u` fraction of a path's polyline, interpolating the final
 // partial segment so the curve reveals smoothly rather than a vertex at a time.
+// Returns where the pen is: the end of the revealed part.
 function drawUpToU(p, u) {
   const pts = p.pts;
   const count = pts.length / 2;
-  if (count < 2) return;
+  if (count < 2) return null;
   const segs = count - 1;
   const f = u * segs;
   const k = Math.min(segs, Math.floor(f));
@@ -175,15 +192,18 @@ function drawUpToU(p, u) {
   ctx.moveTo(pts[0], pts[1]);
   for (let i = 1; i <= k; i++) ctx.lineTo(pts[2 * i], pts[2 * i + 1]);
   const frac = f - k;
+  let tip = [pts[2 * k], pts[2 * k + 1]];
   if (k < segs && frac > 0) {
     const ax = pts[2 * k];
     const ay = pts[2 * k + 1];
     const bx = pts[2 * k + 2];
     const by = pts[2 * k + 3];
-    ctx.lineTo(ax + (bx - ax) * frac, ay + (by - ay) * frac);
+    tip = [ax + (bx - ax) * frac, ay + (by - ay) * frac];
+    ctx.lineTo(tip[0], tip[1]);
   }
   ctx.lineWidth = p.thickness;
   ctx.strokeStyle = p.color;
   ctx.stroke();
+  return tip;
 }
 

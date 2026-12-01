@@ -29,11 +29,12 @@ import {
 import * as $parser from "./parser.mjs";
 import * as $render from "./render.mjs";
 import * as $shape from "./shape.mjs";
+import * as $sketch from "./sketch.mjs";
 
 const FILEPATH = "src/app.gleam";
 
 export class Model extends $CustomType {
-  constructor(library, code_open, error, shape, speed, paused, menu_version) {
+  constructor(library, code_open, error, shape, speed, paused, menu_version, sketching, glow) {
     super();
     this.library = library;
     this.code_open = code_open;
@@ -42,10 +43,20 @@ export class Model extends $CustomType {
     this.speed = speed;
     this.paused = paused;
     this.menu_version = menu_version;
+    this.sketching = sketching;
+    this.glow = glow;
   }
 }
-export const Model$Model = (library, code_open, error, shape, speed, paused, menu_version) =>
-  new Model(library, code_open, error, shape, speed, paused, menu_version);
+export const Model$Model = (library, code_open, error, shape, speed, paused, menu_version, sketching, glow) =>
+  new Model(library,
+  code_open,
+  error,
+  shape,
+  speed,
+  paused,
+  menu_version,
+  sketching,
+  glow);
 export const Model$isModel = (value) => value instanceof Model;
 export const Model$Model$library = (value) => value.library;
 export const Model$Model$0 = (value) => value.library;
@@ -61,6 +72,10 @@ export const Model$Model$paused = (value) => value.paused;
 export const Model$Model$5 = (value) => value.paused;
 export const Model$Model$menu_version = (value) => value.menu_version;
 export const Model$Model$6 = (value) => value.menu_version;
+export const Model$Model$sketching = (value) => value.sketching;
+export const Model$Model$7 = (value) => value.sketching;
+export const Model$Model$glow = (value) => value.glow;
+export const Model$Model$8 = (value) => value.glow;
 
 export class SetCode extends $CustomType {
   constructor($0) {
@@ -101,6 +116,45 @@ export class ResetClock extends $CustomType {}
 export const Msg$ResetClock$const = new ResetClock();
 export const Msg$ResetClock = () => Msg$ResetClock$const;
 export const Msg$isResetClock = (value) => value instanceof ResetClock;
+
+export class ToggleGlow extends $CustomType {}
+export const Msg$ToggleGlow$const = new ToggleGlow();
+export const Msg$ToggleGlow = () => Msg$ToggleGlow$const;
+export const Msg$isToggleGlow = (value) => value instanceof ToggleGlow;
+
+export class StartSketch extends $CustomType {}
+export const Msg$StartSketch$const = new StartSketch();
+export const Msg$StartSketch = () => Msg$StartSketch$const;
+export const Msg$isStartSketch = (value) => value instanceof StartSketch;
+
+export class ClearSketch extends $CustomType {}
+export const Msg$ClearSketch$const = new ClearSketch();
+export const Msg$ClearSketch = () => Msg$ClearSketch$const;
+export const Msg$isClearSketch = (value) => value instanceof ClearSketch;
+
+export class CancelSketch extends $CustomType {}
+export const Msg$CancelSketch$const = new CancelSketch();
+export const Msg$CancelSketch = () => Msg$CancelSketch$const;
+export const Msg$isCancelSketch = (value) => value instanceof CancelSketch;
+
+export class FinishSketch extends $CustomType {}
+export const Msg$FinishSketch$const = new FinishSketch();
+export const Msg$FinishSketch = () => Msg$FinishSketch$const;
+export const Msg$isFinishSketch = (value) => value instanceof FinishSketch;
+
+export class SketchNamed extends $CustomType {
+  constructor(name, code) {
+    super();
+    this.name = name;
+    this.code = code;
+  }
+}
+export const Msg$SketchNamed = (name, code) => new SketchNamed(name, code);
+export const Msg$isSketchNamed = (value) => value instanceof SketchNamed;
+export const Msg$SketchNamed$name = (value) => value.name;
+export const Msg$SketchNamed$0 = (value) => value.name;
+export const Msg$SketchNamed$code = (value) => value.code;
+export const Msg$SketchNamed$1 = (value) => value.code;
 
 export class SelectDrawing extends $CustomType {
   constructor($0) {
@@ -209,6 +263,8 @@ function redraw(model) {
         model.speed,
         model.paused,
         model.menu_version,
+        model.sketching,
+        model.glow,
       ),
       set_drawing(paths),
     ];
@@ -223,6 +279,8 @@ function redraw(model) {
         model.speed,
         model.paused,
         model.menu_version,
+        model.sketching,
+        model.glow,
       ),
       set_drawing($List$Empty$const),
     ];
@@ -239,6 +297,8 @@ export function init(_) {
     1.0,
     false,
     0,
+    false,
+    false,
   );
   let $ = redraw(model);
   let model$1 = $[0];
@@ -273,6 +333,8 @@ function show_drawing(model, library) {
       model.speed,
       model.paused,
       model.menu_version,
+      model.sketching,
+      model.glow,
     ),
   );
   let model$1 = $[0];
@@ -335,6 +397,8 @@ export function update(model, msg) {
         model.speed,
         model.paused,
         model.menu_version,
+        model.sketching,
+        model.glow,
       ),
     );
     let model$1 = $[0];
@@ -365,6 +429,8 @@ export function update(model, msg) {
           model.speed,
           model.paused,
           model.menu_version,
+          model.sketching,
+          model.glow,
         ),
       );
     } else {
@@ -383,6 +449,8 @@ export function update(model, msg) {
         speed,
         false,
         model.menu_version,
+        model.sketching,
+        model.glow,
       );
       return [model$1, apply_speed(model$1)];
     } else {
@@ -397,10 +465,97 @@ export function update(model, msg) {
       model.speed,
       !model.paused,
       model.menu_version,
+      model.sketching,
+      model.glow,
     );
     return [model$1, apply_speed(model$1)];
   } else if (msg instanceof ResetClock) {
     return [model, $effect.from((_) => { return $render.reset_clock(); })];
+  } else if (msg instanceof ToggleGlow) {
+    let glow = !model.glow;
+    return [
+      new Model(
+        model.library,
+        model.code_open,
+        model.error,
+        model.shape,
+        model.speed,
+        model.paused,
+        model.menu_version,
+        model.sketching,
+        glow,
+      ),
+      $effect.from((_) => { return $render.set_glow(glow); }),
+    ];
+  } else if (msg instanceof StartSketch) {
+    return [
+      new Model(
+        model.library,
+        model.code_open,
+        model.error,
+        model.shape,
+        model.speed,
+        model.paused,
+        model.menu_version,
+        true,
+        model.glow,
+      ),
+      $effect.from((_) => { return $sketch.start(); }),
+    ];
+  } else if (msg instanceof ClearSketch) {
+    return [model, $effect.from((_) => { return $sketch.clear(); })];
+  } else if (msg instanceof CancelSketch) {
+    return [
+      new Model(
+        model.library,
+        model.code_open,
+        model.error,
+        model.shape,
+        model.speed,
+        model.paused,
+        model.menu_version,
+        false,
+        model.glow,
+      ),
+      $effect.none(),
+    ];
+  } else if (msg instanceof FinishSketch) {
+    return [
+      model,
+      $effect.from(
+        (dispatch) => {
+          let $ = $sketch.to_code($sketch.strokes());
+          if ($ instanceof Ok) {
+            let code = $[0];
+            return dispatch(new SketchNamed($data.prompt_drawing_name(), code));
+          } else {
+            return undefined;
+          }
+        },
+      ),
+    ];
+  } else if (msg instanceof SketchNamed) {
+    let name = msg.name;
+    let code = msg.code;
+    let $ = $string.trim(name);
+    if ($ === "") {
+      return [model, $effect.none()];
+    } else {
+      return show_drawing(
+        new Model(
+          model.library,
+          model.code_open,
+          model.error,
+          model.shape,
+          model.speed,
+          model.paused,
+          model.menu_version,
+          false,
+          model.glow,
+        ),
+        $data.add_with_source(model.library, name, code),
+      );
+    }
   } else if (msg instanceof SelectDrawing) {
     let value = msg[0];
     let $ = value === new_drawing_option;
@@ -434,6 +589,8 @@ export function update(model, msg) {
           model.speed,
           model.paused,
           model.menu_version + 1,
+          model.sketching,
+          model.glow,
         ),
         $effect.none(),
       ];
@@ -450,9 +607,79 @@ export function update(model, msg) {
         model.speed,
         model.paused,
         model.menu_version,
+        model.sketching,
+        model.glow,
       ),
       $effect.none(),
     ];
+  }
+}
+
+function view_sketch_pad(model) {
+  let $ = model.sketching;
+  if ($) {
+    return listPrepend(
+      $html.canvas(
+        listPrepend(
+          $attr.id("sketch-canvas"),
+          listPrepend($attr.class$("canvas sketch-canvas"), $List$Empty$const),
+        ),
+      ),
+      listPrepend(
+        $html.div(
+          listPrepend($attr.class$("sketch-bar"), $List$Empty$const),
+          listPrepend(
+            $html.span(
+              listPrepend($attr.class$("sketch-hint"), $List$Empty$const),
+              listPrepend($html.text("Draw on the canvas"), $List$Empty$const),
+            ),
+            listPrepend(
+              $html.button(
+                listPrepend(
+                  $attr.class$("icon-btn sketch-btn"),
+                  listPrepend(
+                    $event.on_click(Msg$FinishSketch$const),
+                    $List$Empty$const,
+                  ),
+                ),
+                listPrepend($html.text("✓ Make code"), $List$Empty$const),
+              ),
+              listPrepend(
+                $html.button(
+                  listPrepend(
+                    $attr.class$("icon-btn"),
+                    listPrepend(
+                      $event.on_click(Msg$ClearSketch$const),
+                      $List$Empty$const,
+                    ),
+                  ),
+                  listPrepend($html.text("Clear"), $List$Empty$const),
+                ),
+                listPrepend(
+                  $html.button(
+                    listPrepend(
+                      $attr.class$("icon-btn"),
+                      listPrepend(
+                        $event.on_click(Msg$CancelSketch$const),
+                        $List$Empty$const,
+                      ),
+                    ),
+                    listPrepend($html.text("Cancel"), $List$Empty$const),
+                  ),
+                  $List$Empty$const,
+                ),
+              ),
+            ),
+          ),
+        ),
+        $List$Empty$const,
+      ),
+    );
+  } else {
+    return listPrepend(
+      $element.none(),
+      listPrepend($element.none(), $List$Empty$const),
+    );
   }
 }
 
@@ -466,23 +693,44 @@ function view_anim(model) {
           listPrepend($attr.class$("canvas"), $List$Empty$const),
         ),
       ),
-      listPrepend(
-        (() => {
-          let $ = model.error;
-          if ($ instanceof Some) {
-            let msg = $[0];
-            return $html.pre(
-              listPrepend($attr.class$("error"), $List$Empty$const),
-              listPrepend($html.text(msg), $List$Empty$const),
-            );
-          } else {
-            return $element.none();
-          }
-        })(),
-        $List$Empty$const,
+      $list.append(
+        view_sketch_pad(model),
+        listPrepend(
+          (() => {
+            let $ = model.error;
+            if ($ instanceof Some) {
+              let msg = $[0];
+              return $html.pre(
+                listPrepend($attr.class$("error"), $List$Empty$const),
+                listPrepend($html.text(msg), $List$Empty$const),
+              );
+            } else {
+              return $element.none();
+            }
+          })(),
+          $List$Empty$const,
+        ),
       ),
     ),
   );
+}
+
+function view_sketch_button(model) {
+  let $ = model.sketching;
+  if ($) {
+    return $element.none();
+  } else {
+    return $html.button(
+      listPrepend(
+        $attr.class$("icon-btn sketch-btn"),
+        listPrepend(
+          $attr.attribute("title", "Draw by hand, and get the code for it"),
+          listPrepend($event.on_click(Msg$StartSketch$const), $List$Empty$const),
+        ),
+      ),
+      listPrepend($html.text("✏️ Sketch"), $List$Empty$const),
+    );
+  }
 }
 
 function view_library(model) {
@@ -686,7 +934,27 @@ function view_controls(model) {
                   ),
                   listPrepend($html.text("⟲"), $List$Empty$const),
                 ),
-                $List$Empty$const,
+                listPrepend(
+                  $html.button(
+                    listPrepend(
+                      $attr.classes(
+                        listPrepend(
+                          ["icon-btn", true],
+                          listPrepend(["active", model.glow], $List$Empty$const),
+                        ),
+                      ),
+                      listPrepend(
+                        $attr.attribute("title", "Neon mode"),
+                        listPrepend(
+                          $event.on_click(Msg$ToggleGlow$const),
+                          $List$Empty$const,
+                        ),
+                      ),
+                    ),
+                    listPrepend($html.text("✨ Neon"), $List$Empty$const),
+                  ),
+                  listPrepend(view_sketch_button(model), $List$Empty$const),
+                ),
               ),
             ),
           ),
@@ -734,15 +1002,15 @@ export function main() {
       "let_assert",
       FILEPATH,
       "app",
-      381,
+      490,
       "main",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 11990,
-        end: 12039,
-        pattern_start: 12001,
-        pattern_end: 12006
+        start: 15125,
+        end: 15174,
+        pattern_start: 15136,
+        pattern_end: 15141
       }
     )
   }

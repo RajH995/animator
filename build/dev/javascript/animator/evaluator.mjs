@@ -11,6 +11,7 @@ import { MissingFunction, TypeError } from "./errors.mjs";
 import {
   Ok,
   Error,
+  toList,
   Empty as $Empty,
   List$Empty$const as $List$Empty$const,
   prepend as listPrepend,
@@ -323,97 +324,90 @@ export const Pattern$PList$1 = (value) => value.rest;
 /**
  * Rather than supporting new types, this interpreter uses a fixed set.
  */
-export const constructors = /* @__PURE__ */ listPrepend(
+export const constructors = /* @__PURE__ */ toList([
   [
     "Point",
     /* @__PURE__ */ listPrepend("x", listPrepend("y", $List$Empty$const)),
   ],
-  listPrepend(
-    [
-      "Line",
-      /* @__PURE__ */ listPrepend(
-        "start",
-        listPrepend("end", $List$Empty$const),
-      ),
-    ],
-    listPrepend(
-      [
-        "Path",
-        /* @__PURE__ */ listPrepend(
-          "shape",
-          listPrepend(
-            "start",
-            listPrepend("end", listPrepend("thickness", $List$Empty$const)),
-          ),
-        ),
-      ],
+  [
+    "Line",
+    /* @__PURE__ */ listPrepend("start", listPrepend("end", $List$Empty$const)),
+  ],
+  [
+    "Path",
+    /* @__PURE__ */ listPrepend(
+      "shape",
       listPrepend(
-        [
-          "Circle",
-          /* @__PURE__ */ listPrepend(
-            "center",
-            listPrepend("radius", $List$Empty$const),
-          ),
-        ],
-        listPrepend(
-          [
-            "Arc",
-            /* @__PURE__ */ listPrepend(
-              "center",
-              listPrepend(
-                "radius",
-                listPrepend(
-                  "start_angle",
-                  listPrepend("end_angle", $List$Empty$const),
-                ),
-              ),
-            ),
-          ],
-          listPrepend(
-            [
-              "Curve",
-              /* @__PURE__ */ listPrepend(
-                "start",
-                listPrepend("control", listPrepend("end", $List$Empty$const)),
-              ),
-            ],
-            listPrepend(
-              [
-                "Polygon",
-                /* @__PURE__ */ listPrepend("points", $List$Empty$const),
-              ],
-              listPrepend(
-                [
-                  "Spiro",
-                  /* @__PURE__ */ listPrepend(
-                    "center",
-                    listPrepend(
-                      "outer",
-                      listPrepend(
-                        "inner",
-                        listPrepend("pen", $List$Empty$const),
-                      ),
-                    ),
-                  ),
-                ],
-                listPrepend(
-                  [
-                    "Tint",
-                    /* @__PURE__ */ listPrepend(
-                      "shape",
-                      listPrepend("hue", $List$Empty$const),
-                    ),
-                  ],
-                  $List$Empty$const,
-                ),
-              ),
-            ),
-          ),
-        ),
+        "start",
+        listPrepend("end", listPrepend("thickness", $List$Empty$const)),
       ),
     ),
-  ),
-);
+  ],
+  [
+    "Circle",
+    /* @__PURE__ */ listPrepend(
+      "center",
+      listPrepend("radius", $List$Empty$const),
+    ),
+  ],
+  [
+    "Arc",
+    /* @__PURE__ */ listPrepend(
+      "center",
+      listPrepend(
+        "radius",
+        listPrepend("start_angle", listPrepend("end_angle", $List$Empty$const)),
+      ),
+    ),
+  ],
+  [
+    "Curve",
+    /* @__PURE__ */ listPrepend(
+      "start",
+      listPrepend("control", listPrepend("end", $List$Empty$const)),
+    ),
+  ],
+  ["Polygon", /* @__PURE__ */ listPrepend("points", $List$Empty$const)],
+  [
+    "Spiro",
+    /* @__PURE__ */ listPrepend(
+      "center",
+      listPrepend(
+        "outer",
+        listPrepend("inner", listPrepend("pen", $List$Empty$const)),
+      ),
+    ),
+  ],
+  [
+    "Tint",
+    /* @__PURE__ */ listPrepend("shape", listPrepend("hue", $List$Empty$const)),
+  ],
+  ["Stroke", /* @__PURE__ */ listPrepend("points", $List$Empty$const)],
+  [
+    "Rotate",
+    /* @__PURE__ */ listPrepend(
+      "shape",
+      listPrepend("center", listPrepend("degrees", $List$Empty$const)),
+    ),
+  ],
+  [
+    "Scale",
+    /* @__PURE__ */ listPrepend(
+      "shape",
+      listPrepend(
+        "center",
+        listPrepend("x_percent", listPrepend("y_percent", $List$Empty$const)),
+      ),
+    ),
+  ],
+  [
+    "Move",
+    /* @__PURE__ */ listPrepend(
+      "shape",
+      listPrepend("dx", listPrepend("dy", $List$Empty$const)),
+    ),
+  ],
+]);
 
 /**
  * A short description for error messages that omits list or record contents.

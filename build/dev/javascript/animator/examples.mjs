@@ -31,7 +31,13 @@ export const all = /* @__PURE__ */ listPrepend(
               "rainbow_mandala",
               "fn draw(shape_slider: Int) -> List(Path) {\n  petals(0, 8 + shape_slider / 10)\n}\n\nfn petals(i: Int, n: Int) -> List(Path) {\n  case i == n {\n    True -> []\n    False -> {\n      let angle = i * 360 / n\n      let tip = Point(cos(angle, 380), sin(angle, 380))\n      let bend = Point(cos(angle - 30, 260), sin(angle - 30, 260))\n      [\n        Path(Tint(Arc(Point(0, 0), 150, angle, angle + 360 / n), angle), i * 2, i * 2 + 4, 4),\n        Path(Tint(Curve(Point(0, 0), bend, tip), angle), i * 2, i * 2 + 12, 3),\n        Path(Tint(Circle(tip, 30), angle + 180), i * 2 + 12, i * 2 + 18, 3),\n        ..petals(i + 1, n)\n      ]\n    }\n  }\n}\n",
             ],
-            $List$Empty$const,
+            listPrepend(
+              [
+                "kaleidoscope",
+                "fn draw(shape_slider: Int) -> List(Path) {\n  copies(0, 8, shape_slider * 3)\n}\n\nfn leaf() -> Shape {\n  Stroke([\n    Point(0, -40), Point(40, -110), Point(45, -200), Point(0, -300),\n    Point(-45, -200), Point(-40, -110), Point(0, -40),\n  ])\n}\n\nfn copies(i: Int, n: Int, spin: Int) -> List(Path) {\n  case i == n {\n    True -> []\n    False -> {\n      let angle = i * 360 / n + spin\n      let small = Scale(leaf(), Point(0, 0), 55, 55)\n      [\n        Path(Tint(Rotate(leaf(), Point(0, 0), angle), angle), i * 4, i * 4 + 10, 4),\n        Path(Tint(Rotate(small, Point(0, 0), angle + 180 / n), angle + 180), i * 4 + 6, i * 4 + 14, 3),\n        Path(Tint(Rotate(Circle(Point(0, -340), 18), Point(0, 0), angle), angle + 90), i * 4 + 12, i * 4 + 16, 3),\n        ..copies(i + 1, n, spin)\n      ]\n    }\n  }\n}\n",
+              ],
+              $List$Empty$const,
+            ),
           ),
         ),
       ),

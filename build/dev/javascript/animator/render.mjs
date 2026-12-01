@@ -2,13 +2,14 @@
 import {
   setDrawing as set_drawing,
   setSpeed as set_speed,
+  setGlow as set_glow,
   resetClock as reset_clock,
 } from "./canvas.mjs";
 import * as $geometry from "./geometry.mjs";
 import { CustomType as $CustomType } from "./gleam.mjs";
 import * as $shape from "./shape.mjs";
 
-export { reset_clock, set_drawing, set_speed };
+export { reset_clock, set_drawing, set_glow, set_speed };
 
 export class RenderPath extends $CustomType {
   constructor(points, thickness, color, start, end) {

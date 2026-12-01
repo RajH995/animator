@@ -15,7 +15,21 @@ import {
 } from "./gleam.mjs";
 import * as $limits from "./limits.mjs";
 import * as $shape from "./shape.mjs";
-import { Arc, Circle, Curve, Line, Path, Point, Polygon, Spiro, Tint } from "./shape.mjs";
+import {
+  Arc,
+  Circle,
+  Curve,
+  Line,
+  Move,
+  Path,
+  Point,
+  Polygon,
+  Rotate,
+  Scale,
+  Spiro,
+  Stroke,
+  Tint,
+} from "./shape.mjs";
 
 function to_point(v) {
   if (v instanceof VData) {
@@ -55,7 +69,7 @@ function to_shape(v) {
     if ($ instanceof $Empty) {
       let name = v.tag;
       if (
-        ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+        ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
       ) {
         return new Error(
           new BadDrawing(("a " + name) + " has an argument of the wrong type"),
@@ -77,10 +91,16 @@ function to_shape(v) {
               $list.try_map(corners, to_point),
               (ps) => { return new Ok(new Polygon(ps)); },
             );
+          } else if ($3 === "Stroke") {
+            let ps = $2[0];
+            return $result.try$(
+              $list.try_map(ps, to_point),
+              (points) => { return new Ok(new Stroke(points)); },
+            );
           } else {
             let name = $3;
             if (
-              ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+              ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
             ) {
               return new Error(
                 new BadDrawing(
@@ -96,7 +116,7 @@ function to_shape(v) {
         } else {
           let name = v.tag;
           if (
-            ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+            ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
           ) {
             return new Error(
               new BadDrawing(
@@ -137,7 +157,7 @@ function to_shape(v) {
             } else {
               let name = $3;
               if (
-                ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+                ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
               ) {
                 return new Error(
                   new BadDrawing(
@@ -162,7 +182,7 @@ function to_shape(v) {
             } else {
               let name = $3;
               if (
-                ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+                ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
               ) {
                 return new Error(
                   new BadDrawing(
@@ -178,7 +198,7 @@ function to_shape(v) {
           } else {
             let name = $3;
             if (
-              ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+              ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
             ) {
               return new Error(
                 new BadDrawing(
@@ -213,88 +233,59 @@ function to_shape(v) {
                   );
                 },
               );
-            } else {
-              let name = $4;
-              if (
-                ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
-              ) {
-                return new Error(
-                  new BadDrawing(
-                    ("a " + name) + " has an argument of the wrong type",
-                  ),
-                );
-              } else {
-                return new Error(
-                  new BadDrawing("a Path's shape must be a recognized shape"),
-                );
-              }
-            }
-          } else if ($3.tail instanceof $Empty) {
-            let $4 = $1.head;
-            if ($4 instanceof VInt) {
+            } else if ($4 === "Rotate") {
               let $5 = $2.head;
               if ($5 instanceof VInt) {
-                let $6 = $3.head;
-                if ($6 instanceof VInt) {
-                  let $7 = v.tag;
-                  if ($7 === "Arc") {
-                    let center = $.head;
-                    let radius = $4[0];
-                    let from = $5[0];
-                    let to = $6[0];
+                let inner = $.head;
+                let center = $1.head;
+                let degrees = $5[0];
+                return $result.try$(
+                  to_shape(inner),
+                  (s) => {
                     return $result.try$(
                       to_point(center),
                       (c) => {
-                        return new Ok(
-                          new Arc(
-                            c,
-                            $int.to_float(radius),
-                            $int.to_float(from),
-                            $int.to_float(to),
-                          ),
-                        );
+                        return new Ok(new Rotate(s, c, $int.to_float(degrees)));
                       },
                     );
-                  } else if ($7 === "Spiro") {
-                    let center = $.head;
-                    let outer = $4[0];
-                    let inner = $5[0];
-                    let pen = $6[0];
-                    return $result.try$(
-                      to_point(center),
-                      (c) => {
-                        return new Ok(
-                          new Spiro(
-                            c,
-                            $int.to_float(outer),
-                            $int.to_float(inner),
-                            $int.to_float(pen),
-                          ),
-                        );
-                      },
-                    );
-                  } else {
-                    let name = $7;
-                    if (
-                      ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
-                    ) {
-                      return new Error(
-                        new BadDrawing(
-                          ("a " + name) + " has an argument of the wrong type",
-                        ),
-                      );
-                    } else {
-                      return new Error(
-                        new BadDrawing(
-                          "a Path's shape must be a recognized shape",
-                        ),
-                      );
-                    }
-                  }
+                  },
+                );
+              } else {
+                let name = $4;
+                if (
+                  ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+                ) {
+                  return new Error(
+                    new BadDrawing(
+                      ("a " + name) + " has an argument of the wrong type",
+                    ),
+                  );
                 } else {
-                  let name = v.tag;
+                  return new Error(
+                    new BadDrawing("a Path's shape must be a recognized shape"),
+                  );
+                }
+              }
+            } else if ($4 === "Move") {
+              let $5 = $1.head;
+              if ($5 instanceof VInt) {
+                let $6 = $2.head;
+                if ($6 instanceof VInt) {
+                  let inner = $.head;
+                  let dx = $5[0];
+                  let dy = $6[0];
+                  return $result.try$(
+                    to_shape(inner),
+                    (s) => {
+                      return new Ok(
+                        new Move(s, $int.to_float(dx), $int.to_float(dy)),
+                      );
+                    },
+                  );
+                } else {
+                  let name = $4;
                   if (
-                    ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+                    ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
                   ) {
                     return new Error(
                       new BadDrawing(
@@ -310,9 +301,170 @@ function to_shape(v) {
                   }
                 }
               } else {
+                let name = $4;
+                if (
+                  ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+                ) {
+                  return new Error(
+                    new BadDrawing(
+                      ("a " + name) + " has an argument of the wrong type",
+                    ),
+                  );
+                } else {
+                  return new Error(
+                    new BadDrawing("a Path's shape must be a recognized shape"),
+                  );
+                }
+              }
+            } else {
+              let name = $4;
+              if (
+                ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+              ) {
+                return new Error(
+                  new BadDrawing(
+                    ("a " + name) + " has an argument of the wrong type",
+                  ),
+                );
+              } else {
+                return new Error(
+                  new BadDrawing("a Path's shape must be a recognized shape"),
+                );
+              }
+            }
+          } else if ($3.tail instanceof $Empty) {
+            let $4 = $2.head;
+            if ($4 instanceof VInt) {
+              let $5 = $3.head;
+              if ($5 instanceof VInt) {
+                let $6 = $1.head;
+                if ($6 instanceof VInt) {
+                  let $7 = v.tag;
+                  if ($7 === "Arc") {
+                    let center = $.head;
+                    let from = $4[0];
+                    let to = $5[0];
+                    let radius = $6[0];
+                    return $result.try$(
+                      to_point(center),
+                      (c) => {
+                        return new Ok(
+                          new Arc(
+                            c,
+                            $int.to_float(radius),
+                            $int.to_float(from),
+                            $int.to_float(to),
+                          ),
+                        );
+                      },
+                    );
+                  } else if ($7 === "Spiro") {
+                    let center = $.head;
+                    let inner = $4[0];
+                    let pen = $5[0];
+                    let outer = $6[0];
+                    return $result.try$(
+                      to_point(center),
+                      (c) => {
+                        return new Ok(
+                          new Spiro(
+                            c,
+                            $int.to_float(outer),
+                            $int.to_float(inner),
+                            $int.to_float(pen),
+                          ),
+                        );
+                      },
+                    );
+                  } else if ($7 === "Scale") {
+                    let inner = $.head;
+                    let center = $6;
+                    let x_percent = $4[0];
+                    let y_percent = $5[0];
+                    return $result.try$(
+                      to_shape(inner),
+                      (s) => {
+                        return $result.try$(
+                          to_point(center),
+                          (c) => {
+                            return new Ok(
+                              new Scale(
+                                s,
+                                c,
+                                $int.to_float(x_percent),
+                                $int.to_float(y_percent),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    );
+                  } else {
+                    let name = $7;
+                    if (
+                      ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+                    ) {
+                      return new Error(
+                        new BadDrawing(
+                          ("a " + name) + " has an argument of the wrong type",
+                        ),
+                      );
+                    } else {
+                      return new Error(
+                        new BadDrawing(
+                          "a Path's shape must be a recognized shape",
+                        ),
+                      );
+                    }
+                  }
+                } else {
+                  let $7 = v.tag;
+                  if ($7 === "Scale") {
+                    let inner = $.head;
+                    let center = $6;
+                    let x_percent = $4[0];
+                    let y_percent = $5[0];
+                    return $result.try$(
+                      to_shape(inner),
+                      (s) => {
+                        return $result.try$(
+                          to_point(center),
+                          (c) => {
+                            return new Ok(
+                              new Scale(
+                                s,
+                                c,
+                                $int.to_float(x_percent),
+                                $int.to_float(y_percent),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    );
+                  } else {
+                    let name = $7;
+                    if (
+                      ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+                    ) {
+                      return new Error(
+                        new BadDrawing(
+                          ("a " + name) + " has an argument of the wrong type",
+                        ),
+                      );
+                    } else {
+                      return new Error(
+                        new BadDrawing(
+                          "a Path's shape must be a recognized shape",
+                        ),
+                      );
+                    }
+                  }
+                }
+              } else {
                 let name = v.tag;
                 if (
-                  ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+                  ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
                 ) {
                   return new Error(
                     new BadDrawing(
@@ -328,7 +480,7 @@ function to_shape(v) {
             } else {
               let name = v.tag;
               if (
-                ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+                ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
               ) {
                 return new Error(
                   new BadDrawing(
@@ -344,7 +496,7 @@ function to_shape(v) {
           } else {
             let name = v.tag;
             if (
-              ((((((name === "Circle") || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
+              ((((((((((name === "Circle") || (name === "Stroke")) || (name === "Rotate")) || (name === "Scale")) || (name === "Move")) || (name === "Arc")) || (name === "Curve")) || (name === "Polygon")) || (name === "Spiro")) || (name === "Tint"))
             ) {
               return new Error(
                 new BadDrawing(

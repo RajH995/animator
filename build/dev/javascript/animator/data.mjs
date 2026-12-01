@@ -1,6 +1,7 @@
 //# sourceMappingURL=data.mjs.map
 import * as $json from "../gleam_json/gleam/json.mjs";
 import * as $decode from "../gleam_stdlib/gleam/dynamic/decode.mjs";
+import * as $int from "../gleam_stdlib/gleam/int.mjs";
 import * as $list from "../gleam_stdlib/gleam/list.mjs";
 import * as $result from "../gleam_stdlib/gleam/result.mjs";
 import * as $string from "../gleam_stdlib/gleam/string.mjs";
@@ -114,6 +115,51 @@ export function add(library, name) {
       $list.append(
         library.drawings,
         listPrepend([name$1, new_drawing_source], $List$Empty$const),
+      ),
+      name$1,
+    );
+  }
+}
+
+function unique_name(loop$library, loop$base, loop$n) {
+  while (true) {
+    let library = loop$library;
+    let base = loop$base;
+    let n = loop$n;
+    let _block;
+    if (n === 1) {
+      _block = base;
+    } else {
+      _block = (base + " ") + $int.to_string(n);
+    }
+    let candidate = _block;
+    let $ = $list.key_find(library.drawings, candidate);
+    if ($ instanceof Ok) {
+      loop$library = library;
+      loop$base = base;
+      loop$n = n + 1;
+    } else {
+      return candidate;
+    }
+  }
+}
+
+/**
+ * Add a drawing with the given source and open it. A blank name changes
+ * nothing; a name that is taken gets a number ("doodle 2"), so nothing is
+ * overwritten.
+ */
+export function add_with_source(library, name, source) {
+  let $ = $string.trim(name);
+  if ($ === "") {
+    return library;
+  } else {
+    let trimmed = $;
+    let name$1 = unique_name(library, trimmed, 1);
+    return new Library(
+      $list.append(
+        library.drawings,
+        listPrepend([name$1, source], $List$Empty$const),
       ),
       name$1,
     );

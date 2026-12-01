@@ -154,6 +154,19 @@ function functions() {
       "any shape in the color at hue degrees on the color wheel (0 red, 120 green, 240 blue)",
     ),
     new RefEntry(
+      "Stroke(points: List(Point))",
+      "an open line through the points (✏️ Sketch writes these for you)",
+    ),
+    new RefEntry(
+      "Rotate(shape, center: Point, degrees: Int)",
+      "any shape turned clockwise around center",
+    ),
+    new RefEntry(
+      "Scale(shape, center: Point, x_percent: Int, y_percent: Int)",
+      "any shape stretched from center; -100 mirrors",
+    ),
+    new RefEntry("Move(shape, dx: Int, dy: Int)", "any shape shifted by dx, dy"),
+    new RefEntry(
       "Path(shape, start: Int, end: Int, thickness: Int)",
       "draws a shape between times `start` and `end`, in 1/10 s (end <= start draws it instantly)",
     ),

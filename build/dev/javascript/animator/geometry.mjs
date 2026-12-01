@@ -12,7 +12,20 @@ import {
   divideInt,
 } from "./gleam.mjs";
 import * as $shape from "./shape.mjs";
-import { Arc, Circle, Curve, Line, Point, Polygon, Spiro, Tint } from "./shape.mjs";
+import {
+  Arc,
+  Circle,
+  Curve,
+  Line,
+  Move,
+  Point,
+  Polygon,
+  Rotate,
+  Scale,
+  Spiro,
+  Stroke,
+  Tint,
+} from "./shape.mjs";
 
 export { cos, sin };
 
@@ -35,6 +48,19 @@ const max_spiro_points = 4000;
 
 export function radians(degrees) {
   return ((degrees * pi)) / 180.0;
+}
+
+/**
+ * p turned by degrees around center (clockwise on screen, where y grows down).
+ */
+export function rotate_point(p, center, degrees) {
+  let a = radians(degrees);
+  let dx = p.x - center.x;
+  let dy = p.y - center.y;
+  return new Point(
+    (center.x + (dx * cos(a))) - (dy * sin(a)),
+    (center.y + (dx * sin(a))) + (dy * cos(a)),
+  );
 }
 
 function sample_from(loop$i, loop$n, loop$f, loop$acc) {
@@ -178,9 +204,42 @@ export function points(loop$shape) {
       let inner = shape.inner;
       let pen = shape.pen;
       return spiro_points(center, outer, inner, pen);
-    } else {
+    } else if (shape instanceof Tint) {
       let inner = shape.shape;
       loop$shape = inner;
+    } else if (shape instanceof Stroke) {
+      let ps = shape.points;
+      return ps;
+    } else if (shape instanceof Rotate) {
+      let inner = shape.shape;
+      let center = shape.center;
+      let degrees = shape.degrees;
+      return $list.map(
+        points(inner),
+        (_capture) => { return rotate_point(_capture, center, degrees); },
+      );
+    } else if (shape instanceof Scale) {
+      let inner = shape.shape;
+      let c = shape.center;
+      let x_percent = shape.x_percent;
+      let y_percent = shape.y_percent;
+      return $list.map(
+        points(inner),
+        (p) => {
+          return new Point(
+            c.x + ((((p.x - c.x) * x_percent)) / 100.0),
+            c.y + ((((p.y - c.y) * y_percent)) / 100.0),
+          );
+        },
+      );
+    } else {
+      let inner = shape.shape;
+      let dx = shape.dx;
+      let dy = shape.dy;
+      return $list.map(
+        points(inner),
+        (p) => { return new Point(p.x + dx, p.y + dy); },
+      );
     }
   }
 }
@@ -206,11 +265,27 @@ export function hue_color(hue) {
  * The color a shape asks for, or default when it doesn't choose one. The
  * outermost Tint wins.
  */
-export function color(shape, default$) {
-  if (shape instanceof Tint) {
-    let hue = shape.hue;
-    return hue_color(hue);
-  } else {
-    return default$;
+export function color(loop$shape, loop$default) {
+  while (true) {
+    let shape = loop$shape;
+    let default$ = loop$default;
+    if (shape instanceof Tint) {
+      let hue = shape.hue;
+      return hue_color(hue);
+    } else if (shape instanceof Rotate) {
+      let inner = shape.shape;
+      loop$shape = inner;
+      loop$default = default$;
+    } else if (shape instanceof Scale) {
+      let inner = shape.shape;
+      loop$shape = inner;
+      loop$default = default$;
+    } else if (shape instanceof Move) {
+      let inner = shape.shape;
+      loop$shape = inner;
+      loop$default = default$;
+    } else {
+      return default$;
+    }
   }
 }
